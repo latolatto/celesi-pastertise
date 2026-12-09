@@ -61,19 +61,33 @@ document.querySelectorAll('[data-comparison-slider]').forEach((slider) => {
   const range = slider.querySelector('input[type="range"]');
   if (!range) return;
   const updateSplit = () => slider.style.setProperty('--split', range.value + '%');
+  const setSplitFromPointer = (event) => {
+    const bounds = slider.getBoundingClientRect();
+    if (!bounds.width) return;
+    const value = Math.round(Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)) * 100);
+    range.value = String(value);
+    updateSplit();
+  };
+  let isDragging = false;
   range.addEventListener('input', updateSplit);
+  slider.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    isDragging = true;
+    slider.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    setSplitFromPointer(event);
+  });
+  slider.addEventListener('pointermove', (event) => {
+    if (isDragging) setSplitFromPointer(event);
+  });
+  const stopDragging = (event) => {
+    isDragging = false;
+    if (slider.hasPointerCapture(event.pointerId)) slider.releasePointerCapture(event.pointerId);
+  };
+  slider.addEventListener('pointerup', stopDragging);
+  slider.addEventListener('pointercancel', stopDragging);
   updateSplit();
 });
-
-const partnersTrack = document.querySelector('#partnersTrack');
-const partnersGroup = document.querySelector('#partnersGroup');
-if (partnersTrack && partnersGroup) {
-  const copy = partnersGroup.cloneNode(true);
-  copy.removeAttribute('id');
-  copy.setAttribute('aria-hidden', 'true');
-  partnersTrack.append(copy);
-  partnersTrack.classList.add('is-moving');
-}
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const revealItems = document.querySelectorAll('.reveal');

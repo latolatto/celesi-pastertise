@@ -111,6 +111,8 @@ h1 em,h2 em,.hero h1 .lit,.reviews-heading h2 em{color:#287ca8}
 .footer-links a,.footer-links>div>span,.footer-up{color:#e0e7ee}
 .comparison-showcase{position:relative;overflow:hidden;background:#dbe3eb}
 .comparison-showcase .comparison-slider{height:clamp(330px,36vw,470px);border-radius:15px;--split:50%}
+.comparison-slider{cursor:ew-resize;touch-action:pan-y}
+.comparison-slider input{pointer-events:none}
 .comparison-showcase:after{position:absolute;inset:52% 0 0;content:"";background:linear-gradient(0deg,#102847c9,transparent);pointer-events:none}
 .comparison-showcase>figcaption{position:absolute;z-index:2;right:0;bottom:0;left:0;display:flex;justify-content:space-between;gap:15px;padding:16px 19px;color:#fff;font-size:10px}
 .comparison-showcase .comparison-counter{color:#b6e8fa}
