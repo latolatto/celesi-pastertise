@@ -1,5 +1,7 @@
 'use strict';
 
+document.body.classList.add('js-ready');
+
 const menuButton = document.querySelector('.menu-toggle');
 const mainNav = document.querySelector('#mainNav');
 
@@ -27,8 +29,79 @@ if (menuButton && mainNav) {
   });
 }
 
+const hero = document.querySelector('#krye');
+const sparkles = Array.from(hero?.querySelectorAll('.hero-sparkle') ?? []);
+const reduceBannerMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let sparkleTimer = 0;
+let sparkleIndex = 0;
+
+function showSparkle() {
+  if (reduceBannerMotion.matches || document.hidden || sparkles.length === 0) return;
+  const sparkle = sparkles[sparkleIndex % sparkles.length];
+  sparkleIndex += 1;
+  sparkle.style.setProperty('--spark-x', (5 + Math.random() * 90) + '%');
+  sparkle.style.setProperty('--spark-y', (7 + Math.random() * 86) + '%');
+  sparkle.style.setProperty('--spark-size', (7 + Math.random() * 9) + 'px');
+  sparkle.style.setProperty('--spark-color', '#62c9ee');
+  sparkle.style.setProperty('--spark-duration', (1.8 + Math.random() * 1.1) + 's');
+  sparkle.classList.remove('is-pulsing');
+  void sparkle.offsetWidth;
+  sparkle.classList.add('is-pulsing');
+  window.clearTimeout(sparkleTimer);
+  sparkleTimer = window.setTimeout(showSparkle, 330 + Math.random() * 300);
+}
+
+if (hero && sparkles.length && !reduceBannerMotion.matches) showSparkle();
+document.addEventListener('visibilitychange', () => {
+  window.clearTimeout(sparkleTimer);
+  if (!document.hidden && !reduceBannerMotion.matches && sparkles.length) showSparkle();
+});
+
+document.querySelectorAll('[data-comparison-slider]').forEach((slider) => {
+  const range = slider.querySelector('input[type="range"]');
+  if (!range) return;
+  const updateSplit = () => slider.style.setProperty('--split', range.value + '%');
+  range.addEventListener('input', updateSplit);
+  updateSplit();
+});
+
+const partnersTrack = document.querySelector('#partnersTrack');
+const partnersGroup = document.querySelector('#partnersGroup');
+if (partnersTrack && partnersGroup) {
+  const copy = partnersGroup.cloneNode(true);
+  copy.removeAttribute('id');
+  copy.setAttribute('aria-hidden', 'true');
+  partnersTrack.append(copy);
+  partnersTrack.classList.add('is-moving');
+}
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealItems = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window && !reducedMotion) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -45px 0px', threshold: 0.08 });
+  revealItems.forEach((item) => revealObserver.observe(item));
+} else {
+  revealItems.forEach((item) => item.classList.add('is-visible'));
+}
+
 const bookingForm = document.querySelector('#bookingForm');
 const bookingStatus = document.querySelector('#bookingStatus');
+const serviceSelect = bookingForm?.querySelector('[name="service"]');
+
+document.querySelectorAll('[data-service]').forEach((choice) => {
+  choice.addEventListener('click', () => {
+    if (!serviceSelect) return;
+    const serviceName = choice.dataset.service;
+    const matchingOption = Array.from(serviceSelect.options).find((option) => option.value.trim() === serviceName);
+    if (matchingOption) serviceSelect.value = matchingOption.value;
+  });
+});
 
 bookingForm?.addEventListener('submit', (event) => {
   event.preventDefault();
